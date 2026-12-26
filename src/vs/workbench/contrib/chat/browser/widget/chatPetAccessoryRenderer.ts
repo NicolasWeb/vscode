@@ -11,8 +11,6 @@ import { ChatPetAccessoryRigPose, getChatPetAccessoryRigFrame, getChatPetAntenna
 
 export const CHAT_PET_ACCESSORY_ATLAS_CELL_SIZE = 64;
 export const CHAT_PET_WIDE_ACCESSORY_ATLAS_CELL_SIZE = 96;
-export const CHAT_PET_ACCESSORY_ATLAS_WIDTH = CHAT_PET_ACCESSORY_ATLAS_CELL_SIZE * 4;
-export const CHAT_PET_ACCESSORY_ATLAS_HEIGHT = CHAT_PET_ACCESSORY_ATLAS_CELL_SIZE * 3;
 
 export interface IChatPetFixedOrientationDecoration {
 	readonly frameBounds: readonly (readonly [number, number, number, number])[];
@@ -120,7 +118,7 @@ export function drawChatPetComposite(
 		}
 	}
 	if (hasAnimatedPropeller) {
-		clearChatPetPropeller(context, state, rigFrameIndex, facingDirection, frameWidth);
+		clearChatPetPropeller(context, state, rigFrameIndex, 'right', frameWidth);
 	}
 }
 
@@ -146,6 +144,11 @@ export function drawChatPetPropeller(context: CanvasRenderingContext2D, accessor
 	}
 	const rigFrame = getChatPetAccessoryRigFrame(state, frameIndex);
 	const cellSize = getAtlasCellSize(accessoryImage);
+	context.save();
+	if (rigFrame.mirrorsHeadAccessory) {
+		context.translate(context.canvas.width, 0);
+		context.scale(-1, 1);
+	}
 	context.drawImage(
 		accessoryImage,
 		rigPoseColumn[rigFrame.pose] * cellSize,
@@ -157,6 +160,7 @@ export function drawChatPetPropeller(context: CanvasRenderingContext2D, accessor
 		bounds.width,
 		bounds.height
 	);
+	context.restore();
 }
 
 function clearChatPetPropeller(context: CanvasRenderingContext2D, state: ChatPetState, frameIndex: number, facingDirection: 'left' | 'right', frameWidth: number): void {
